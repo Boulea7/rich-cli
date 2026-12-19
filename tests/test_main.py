@@ -65,3 +65,16 @@ def test_render_truncated_utf8_bom_as_replacement_character(tmp_path):
 
     assert result.exit_code == 0, result.output
     assert result.output.strip() == "\ufffd"
+
+
+def test_empty_delimited_file_with_utf8_bom(tmp_path):
+    from rich_cli.__main__ import main
+
+    for suffix in ("csv", "tsv"):
+        source = tmp_path / f"empty.{suffix}"
+        source.write_bytes(b"\xef\xbb\xbf")
+
+        result = CliRunner().invoke(main, [str(source)])
+
+        assert result.exit_code == 0, result.output
+        assert not result.output.strip()
